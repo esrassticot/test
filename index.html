@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Memory Garden — Match the Flowers</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1: #fbfdf8;
+    --bg2: #f1fbf6;
+    --card-bg: #ffffff;
+    --accent: #7dbb7d;
+    --muted: #8aa79a;
+    --glass: rgba(255,255,255,0.65);
+    --shadow: 0 6px 18px rgba(24,40,26,0.08);
+    --soft: 0 4px 10px rgba(24,40,26,0.06);
+    --success: #4caf50;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Arial,sans-serif;
+    background: linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#224;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  /* App shell */
+  .app {
+    width:100%;
+    max-width:1100px;
+    border-radius:18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));
+    box-shadow: var(--shadow);
+    padding:22px;
+    display:grid;
+    grid-template-columns: 320px 1fr;
+    gap:20px;
+    align-items:start;
+  }
+
+  /* Left panel (controls + stats) */
+  .panel {
+    padding:18px;
+    border-radius:14px;
+    background:var(--glass);
+    backdrop-filter: blur(6px);
+    box-shadow: var(--soft);
+  }
+  h1{
+    margin:0 0 8px 0;
+    font-size:20px;
+    color:#1f5a3a;
+  }
+  .subtitle{font-size:13px;color:var(--muted); margin:0 0 18px 0}
+
+  .controls {display:flex;flex-direction:column;gap:10px}
+  .btn {
+    border:0;
+    background:linear-gradient(180deg,#9fd59f,#7dbb7d);
+    color:white;
+    padding:10px 14px;
+    border-radius:12px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow: 0 6px 14px rgba(125,187,125,0.18);
+    transition: transform .18s ease, box-shadow .18s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.secondary{
+    background:transparent;
+    border:1px solid rgba(34,68,50,0.08);
+    color:#254a36;
+    box-shadow:none;
+    font-weight:600;
+  }
+
+  .row {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .stat {background:#fff;padding:10px;border-radius:10px;flex:1;box-shadow:var(--soft); font-weight:600; text-align:center}
+  .small{font-size:13px;color:var(--muted);font-weight:400}
+
+  label.select {
+    display:flex;flex-direction:column;gap:8px;
+    font-size:13px;color:var(--muted);
+  }
+  select,input[type="range"]{
+    padding:8px 10px;border-radius:10px;border:1px solid rgba(34,68,50,0.06);background:white;
+  }
+
+  /* Right panel (game area) */
+  .board-wrap{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .score {
+    display:flex;gap:10px;align-items:center;
+  }
+  .chip {
+    background:#fff;padding:8px 12px;border-radius:999px;box-shadow:var(--soft);font-size:14px;font-weight:600;
+  }
+
+  /* Game board */
+  .board {
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.8));
+    border-radius:14px;padding:18px;
+    min-height:420px;
+    display:grid;
+    gap:10px;
+    justify-items:center;
+    align-content:start;
+    box-shadow: var(--soft);
+  }
+
+  /* grid sizes responsive */
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-5 { grid-template-columns: repeat(5, 1fr); }
+  .grid-6 { grid-template-columns: repeat(6, 1fr); }
+
+  .card {
+    width:100%; aspect-ratio:1/1;
+    max-width:120px;
+    perspective:1000px;
+    cursor:pointer;
+    border-radius:10px;
+  }
+  .card-inner{
+    width:100%;height:100%;position:relative;transition: transform .55s cubic-bezier(.2,.9,.3,1);transform-style:preserve-3d;border-radius:10px;
+  }
+  .card.flipped .card-inner{ transform: rotateY(180deg) }
+  .face {
+    position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;
+  }
+  .front {
+    background: linear-gradient(180deg,#fff,#f7fff7);
+    border: 1px solid rgba(34,68,50,0.03);
+    transform: rotateY(180deg);
+    font-size:34px;
+    box-shadow: 0 6px 10px rgba(34,68,50,0.04);
+  }
+  .back{
+    background: linear-gradient(180deg,#f4fff7,#ecfff1);
+    border: 1px solid rgba(34,68,50,0.04);
+    display:flex;flex-direction:column;gap:6px;padding:12px;
+    color:#2b6a45;
+    font-weight:700;
+  }
+  .back .emoji{font-size:28px;line-height:1}
+  .back .label {font-size:12px;color:var(--muted);font-weight:600}
+
+  /* little animations & finished state */
+  .found { opacity:0.85; transform: scale(.98); filter:grayscale(.05) brightness(1.02); }
+  .fade-in { animation: fadeIn .35s ease both; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
+
+  /* overlays */
+  .overlay {
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;
+    background:linear-gradient(rgba(12,18,12,0.25), rgba(12,18,12,0.25));
+    z-index:60;padding:20px;
+  }
+  .panel-modal { background:white;padding:20px;border-radius:12px;box-shadow:var(--shadow);max-width:760px; text-align:center}
+  .stars { display:flex;gap:6px;justify-content:center;margin-top:8px }
+
+  /* responsive */
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr; padding:16px}
+    .panel{order:2}
+  }
+  @media (max-width:420px){
+    .card{max-width:86px}
+    .board{min-height:320px;padding:12px;gap:8px}
+  }
+</style>
+</head>
+<body>
+  <main class="app" role="application" aria-label="Memory Garden game">
+    <!-- LEFT: controls -->
+    <section class="panel" aria-label="controls">
+      <h1>Memory Garden</h1>
+      <p class="subtitle">Match pairs of flowers — calm UI, soft animations, and smooth sounds. Built for clarity and comfort.</p>
+
+      <div class="controls" aria-hidden="false">
+        <div class="row">
+          <button id="btnNew" class="btn">New Game</button>
+          <button id="btnHint" class="btn secondary" title="Reveal a pair briefly (costs moves)">Hint</button>
+        </div>
+
+        <label class="select">
+          Difficulty
+          <select id="difficulty" aria-label="Select difficulty">
+            <option value="easy">Easy — 4×3 (6 pairs)</option>
+            <option value="normal" selected>Normal — 4×4 (8 pairs)</option>
+            <option value="hard">Hard — 5×4 (10 pairs)</option>
+            <option value="insane">Insane — 6×5 (15 pairs)</option>
+          </select>
+        </label>
+
+        <div class="row" style="margin-top:6px">
+          <div class="stat" aria-live="polite">
+            <div class="small">Time</div>
+            <div id="timeDisplay">00:00</div>
+          </div>
+          <div class="stat">
+            <div class="small">Moves</div>
+            <div id="movesDisplay">0</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="small">Best results (local)</div>
+          <div id="bestList" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="small">Sound</div>
+          <div class="row" style="margin-top:8px">
+            <button id="toggleSound" class="btn secondary">Toggle Sound</button>
+            <button id="toggleMusic" class="btn secondary">Toggle Music</button>
+          </div>
+        </div>
+
+        <div style="margin-top:18px" class="small">
+          Keyboard: ← → to navigate cards, Enter to flip. Hint costs +2 moves.
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT: game area -->
+    <section class="board-wrap" aria-label="game area">
+      <div class="topbar">
+        <div class="score">
+          <div class="chip" aria-hidden="true">🌸 Memory Garden</div>
+        </div>
+        <div>
+          <button id="btnPause" class="btn secondary">Pause</button>
+        </div>
+      </div>
+
+      <div id="board" class="board grid-4" role="grid" aria-live="polite" tabindex="0"></div>
+    </section>
+  </main>
+
+  <!-- victory overlay -->
+  <div id="overlayWin" class="overlay" style="display:none" role="dialog" aria-modal="true">
+    <div class="panel-modal" role="document">
+      <h2>Well done — your garden grew 🌿</h2>
+      <p id="winText" style="margin-top:6px"></p>
+      <div class="stars" id="winStars"></div>
+      <div style="margin-top:12px">
+        <button id="btnPlayAgain" class="btn">Play again</button>
+        <button id="btnCloseWin" class="btn secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- pause overlay -->
+  <div id="overlayPause" class="overlay" style="display:none;align-items:flex-start;padding-top:80px" role="dialog" aria-modal="true">
+    <div class="panel-modal">
+      <h3>Paused</h3>
+      <p class="small">Take a breath — resume when ready.</p>
+      <div style="margin-top:12px">
+        <button id="btnResume" class="btn">Resume</button>
+        <button id="btnAbort" class="btn secondary">Abort game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- audio -->
+  <audio id="sFlip" src="Bad-Explosion-chosic.com_.mp3"></audio>
+  <audio id="sMatch" src="Bad-Explosion-chosic.com_.mp3"></audio>
+  <audio id="sWin" src="Bad-Explosion-chosic.com_.mp3"></audio>
+  <audio id="bgMusic" src="Pixel-Peeker-Polka-faster(chosic.com).mp3" loop></audio>
+
+<script>
+/* ====== Memory Garden — Professional UX + accessibility + autosave ======
+   Features:
+    - Difficulty presets (grid sizes)
+    - Smooth card flip with CSS 3D transform
+    - Sounds + background music with toggles
+    - Keyboard navigation (arrow keys + Enter)
+    - Hint mechanic (costs moves)
+    - Best local results saved (time & stars)
+    - Responsive layout and accessible ARIA attributes
+*/
+
+(() => {
+  // Config
+  const EMOJIS = ["🌸","🌼","🌻","🌷","🌹","💐","🌺","🌱","🪴","🌿","🌾","🌵","🌻","🌼","🌸"];
+  const difficultyMap = {
+    easy: {cols:4, rows:3},
+    normal: {cols:4, rows:4},
+    hard: {cols:5, rows:4},
+    insane: {cols:6, rows:5}
+  };
+
+  // State
+  let gridCols = 4, gridRows = 4;
+  let cards = []; // {id, emoji, matched, element}
+  let firstCard = null, secondCard = null;
+  let canFlip = true;
+  let moves = 0, startTime = null, timerInterval = null, elapsed = 0;
+  let soundOn = true, musicOn = true;
+  let bestResults = {}; // saved by difficulty
+  let focusedIndex = 0;
+
+  // DOM
+  const board = document.getElementById('board');
+  const difficultySel = document.getElementById('difficulty');
+  const btnNew = document.getElementById('btnNew');
+  const btnHint = document.getElementById('btnHint');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const movesDisplay = document.getElementById('movesDisplay');
+  const bestList = document.getElementById('bestList');
+  const btnPause = document.getElementById('btnPause');
+  const overlayWin = document.getElementById('overlayWin');
+  const overlayPause = document.getElementById('overlayPause');
+  const btnPlayAgain = document.getElementById('btnPlayAgain');
+  const btnCloseWin = document.getElementById('btnCloseWin');
+  const btnResume = document.getElementById('btnResume');
+  const btnAbort = document.getElementById('btnAbort');
+  const btnToggleSound = document.getElementById('toggleSound');
+  const btnToggleMusic = document.getElementById('toggleMusic');
+
+  const audioFlip = document.getElementById('sFlip');
+  const audioMatch = document.getElementById('sMatch');
+  const audioWin = document.getElementById('sWin');
+  const audioBg = document.getElementById('bgMusic');
+
+  // Utilities
+  const qs = s => document.querySelector(s);
+
+  function formatTime(s){
+    const mm = String(Math.floor(s/60)).padStart(2,'0');
+    const ss = String(Math.floor(s%60)).padStart(2,'0');
+    return `${mm}:${ss}`;
+  }
+
+  function playSound(el){
+    if(!soundOn) return;
+    try{ el.currentTime = 0; el.play(); } catch(e){}
+  }
+  function toggleMusic(){
+    musicOn = !musicOn;
+    if(musicOn){ try{ audioBg.play(); }catch(e){} btnToggleMusic.textContent='Toggle Music'; }
+    else { audioBg.pause(); btnToggleMusic.textContent='Music Off'; }
+    saveSettings();
+  }
+  function toggleSound(){
+    soundOn = !soundOn;
+    btnToggleSound.textContent = soundOn ? 'Toggle Sound' : 'Sound Off';
+    saveSettings();
+  }
+
+  // Persistence
+  function loadSaved(){
+    try{
+      const s = localStorage.getItem('mg_best');
+      if(s) bestResults = JSON.parse(s);
+      const cfg = JSON.parse(localStorage.getItem('mg_cfg') || '{}');
+      if(cfg.soundOn!==undefined) soundOn = cfg.soundOn;
+      if(cfg.musicOn!==undefined) musicOn = cfg.musicOn;
+      if(!musicOn) audioBg.pause(); else audioBg.play().catch(()=>{});
+      btnToggleSound.textContent = soundOn ? 'Toggle Sound' : 'Sound Off';
+      btnToggleMusic.textContent = musicOn ? 'Toggle Music' : 'Music Off';
+    }catch(e){ bestResults = {}; }
+    renderBest();
+  }
+  function saveBest(){
+    localStorage.setItem('mg_best', JSON.stringify(bestResults));
+  }
+  function saveSettings(){
+    localStorage.setItem('mg_cfg', JSON.stringify({soundOn, musicOn}));
+  }
+
+  // Game creation
+  function newGame(){
+    stopTimer();
+    firstCard = null; secondCard = null; canFlip = true; moves = 0; elapsed = 0;
+    movesDisplay.textContent = moves; timeDisplay.textContent = '00:00';
+    const diff = difficultySel.value;
+    const cfg = difficultyMap[diff];
+    gridCols = cfg.cols; gridRows = cfg.rows;
+    // compute pair count
+    let total = gridCols * gridRows;
+    if(total % 2 !== 0){
+      console.warn('Grid is odd, reducing by 1');
+      total = total - 1;
+    }
+    const pairs = total/2;
+    // pick emojis
+    const pool = [...EMOJIS].slice(0, Math.max(pairs, EMOJIS.length)).sort(()=>Math.random()-0.5);
+    const chosen = pool.slice(0,pairs);
+    const pairEmojis = [...chosen, ...chosen].sort(()=>Math.random()-0.5);
+
+    // build card objects
+    cards = pairEmojis.map((emoji,i)=>({
+      id:i, emoji, matched:false, element:null
+    }));
+
+    // render grid class
+    board.className = 'board';
+    board.classList.add(`grid-${gridCols}`);
+    board.style.gridTemplateColumns = `repeat(${gridCols}, 1fr)`;
+
+    // render cards
+    board.innerHTML = '';
+    cards.forEach((c, index)=>{
+      const card = document.createElement('div');
+      card.className = 'card fade-in';
+      card.setAttribute('role','button');
+      card.setAttribute('aria-pressed','false');
+      card.setAttribute('data-index', index);
+      card.tabIndex = 0;
+
+      const inner = document.createElement('div');
+      inner.className = 'card-inner';
+
+      const front = document.createElement('div');
+      front.className = 'face front';
+      front.innerHTML = `<div class="emoji">?</div>`;
+
+      const back = document.createElement('div');
+      back.className = 'face back';
+      back.innerHTML = `<div class="emoji">${c.emoji}</div><div class="label small">flower</div>`;
+
+      inner.appendChild(front);
+      inner.appendChild(back);
+      card.appendChild(inner);
+
+      // click handler
+      card.addEventListener('click', ()=> cardClick(index));
+      card.addEventListener('keydown', e=>{
+        if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cardClick(index); }
+      });
+
+      board.appendChild(card);
+      c.element = card;
+    });
+
+    // reset focus
+    focusedIndex = 0;
+    focusCard(0);
+    // start timer on first flip
+  }
+
+  function cardClick(index){
+    if(!canFlip) return;
+    const c = cards[index];
+    if(!c || c.matched) return;
+
+    // start timer on first move
+    if(moves===0 && !startTime){ startTimer(); }
+
+    // flipping logic
+    const el = c.element;
+    if(el.classList.contains('flipped')) return;
+
+    flipCard(el);
+    playSound(audioFlip);
+
+    if(!firstCard){
+      firstCard = c;
+      el.setAttribute('aria-pressed','true');
+      return;
+    }
+
+    // second card chosen
+    secondCard = c;
+    moves++;
+    movesDisplay.textContent = moves;
+
+    // if same card clicked (index), ignore
+    if(firstCard.id === secondCard.id){
+      secondCard = null;
+      return;
+    }
+
+    canFlip = false;
+    // evaluate
+    if(firstCard.emoji === secondCard.emoji){
+      // match
+      setTimeout(()=>{
+        markMatched(firstCard);
+        markMatched(secondCard);
+        playSound(audioMatch);
+        resetTurn();
+        checkWin();
+      }, 600);
+    } else {
+      setTimeout(()=>{
+        unflipCard(firstCard.element);
+        unflipCard(secondCard.element);
+        resetTurn();
+      }, 800);
+    }
+  }
+
+  function flipCard(el){
+    el.classList.add('flipped');
+  }
+  function unflipCard(el){
+    el.classList.remove('flipped');
+  }
+
+  function markMatched(card){
+    card.matched = true;
+    card.element.classList.add('found');
+    card.element.setAttribute('aria-hidden','true');
+  }
+
+  function resetTurn(){
+    firstCard = null; secondCard = null; canFlip = true;
+  }
+
+  // timer
+  function startTimer(){
+    startTime = Date.now() - elapsed*1000;
+    timerInterval = setInterval(()=>{
+      elapsed = Math.floor((Date.now() - startTime)/1000);
+      timeDisplay.textContent = formatTime(elapsed);
+    }, 300);
+  }
+  function stopTimer(){
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    startTime = null;
+  }
+
+  // win detection
+  function checkWin(){
+    if(cards.every(c=>c.matched)){
+      stopTimer();
+      // compute stars: based on moves & time relative to ideal
+      const pairs = cards.length/2;
+      let stars = 3;
+      // penalize moves
+      if(moves > pairs*3) stars--;
+      if(moves > pairs*5) stars--;
+      // penalize time
+      if(elapsed > pairs*9) stars = Math.max(1, stars-1);
+      showWin(stars);
+      saveResult(stars);
+      playSound(audioWin);
+    }
+  }
+
+  // show overlay
+  function showWin(stars){
+    const text = `Completed in ${formatTime(elapsed)} • ${moves} moves`;
+    document.getElementById('winText').textContent = text;
+
+    const starWrap = document.getElementById('winStars');
+    starWrap.innerHTML = '';
+    for(let i=0;i<3;i++){
+      const s = document.createElement('div');
+      s.textContent = i<stars ? '⭐' : '☆';
+      s.style.fontSize = '20px';
+      starWrap.appendChild(s);
+    }
+
+    overlayWin.style.display = 'flex';
+  }
+
+  function saveResult(stars){
+    const diff = difficultySel.value;
+    const prev = bestResults[diff];
+    const newRes = {time: elapsed, moves, stars, date: Date.now()};
+    // keep best by stars first, then time, then moves
+    if(!prev || (newRes.stars > prev.stars) || (newRes.stars===prev.stars && newRes.time < prev.time) ){
+      bestResults[diff] = newRes;
+      saveBest();
+      renderBest();
+    }
+  }
+
+  function renderBest(){
+    bestList.innerHTML = '';
+    for(const key of ['easy','normal','hard','insane']){
+      const b = bestResults[key];
+      const el = document.createElement('div');
+      el.style.display='flex';
+      el.style.justifyContent='space-between';
+      el.style.alignItems='center';
+      el.style.padding='6px 8px';
+      el.style.borderRadius='8px';
+      el.style.background='linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8))';
+      el.style.boxShadow='var(--soft)';
+      el.style.fontSize='13px';
+      const label = {easy:'Easy',normal:'Normal',hard:'Hard',insane:'Insane'}[key];
+      if(b){
+        el.innerHTML = `<div>${label} • ${b.stars}⭐</div><div class="small">${formatTime(b.time)} • ${b.moves}m</div>`;
+      } else {
+        el.innerHTML = `<div>${label}</div><div class="small">—</div>`;
+      }
+      bestList.appendChild(el);
+    }
+  }
+
+  // hint: reveal one unmatched pair briefly
+  function hint(){
+    if(moves < 1) { /* free first hint? */ }
+    // find a pair
+    const unmatched = cards.filter(c=>!c.matched);
+    if(unmatched.length < 2) return;
+    // find pairs by emoji
+    const map = {};
+    unmatched.forEach(c=>{
+      map[c.emoji] = map[c.emoji] || [];
+      map[c.emoji].push(c);
+    });
+    const pair = Object.values(map).find(arr=>arr.length>=2);
+    if(!pair) return;
+    // reveal both briefly
+    pair.slice(0,2).forEach(pc => {
+      flipCard(pc.element);
+    });
+    playSound(audioFlip);
+    moves += 2; movesDisplay.textContent = moves;
+    canFlip = false;
+    setTimeout(()=>{
+      pair.slice(0,2).forEach(pc => unflipCard(pc.element));
+      canFlip = true;
+    }, 900);
+  }
+
+  // keyboard navigation
+  function focusCard(idx){
+    idx = Math.max(0, Math.min(cards.length-1, idx));
+    focusedIndex = idx;
+    const el = cards[idx] && cards[idx].element;
+    if(el) { el.focus(); }
+  }
+  function onBoardKey(e){
+    if(!cards.length) return;
+    const cur = focusedIndex;
+    const cols = gridCols;
+    if(e.key === 'ArrowRight'){ focusCard(cur+1); e.preventDefault(); }
+    else if(e.key === 'ArrowLeft'){ focusCard(cur-1); e.preventDefault(); }
+    else if(e.key === 'ArrowDown'){ focusCard(cur+cols); e.preventDefault(); }
+    else if(e.key === 'ArrowUp'){ focusCard(cur-cols); e.preventDefault(); }
+    else if(e.key === 'Enter'){ cardClick(focusedIndex); e.preventDefault(); }
+  }
+
+  // pause / resume
+  function pauseGame(){
+    overlayPause.style.display = 'flex';
+    canFlip = false;
+    stopTimer();
+  }
+  function resumeGame(){
+    overlayPause.style.display = 'none';
+    canFlip = true;
+    // resume timer from elapsed
+    startTime = Date.now() - elapsed*1000;
+    startTimer();
+  }
+
+  // init
+  function init(){
+    loadSaved();
+    newGame();
+
+    // events
+    btnNew.addEventListener('click', ()=> { newGame(); });
+    btnHint.addEventListener('click', ()=> { hint(); });
+    difficultySel.addEventListener('change', ()=> newGame());
+    btnPause.addEventListener('click', ()=> pauseGame());
+    btnResume.addEventListener('click', ()=> resumeGame());
+    btnAbort.addEventListener('click', ()=> { overlayPause.style.display='none'; newGame(); });
+    btnPlayAgain.addEventListener('click', ()=> { overlayWin.style.display='none'; newGame(); });
+    btnCloseWin.addEventListener('click', ()=> overlayWin.style.display='none');
+    btnToggleSound.addEventListener('click', toggleSound);
+    btnToggleMusic.addEventListener('click', toggleMusic);
+
+    // keyboard navigation on board container
+    board.addEventListener('keydown', onBoardKey);
+    // also global arrow keys for convenience
+    window.addEventListener('keydown', (e)=>{
+      if(document.activeElement === document.body) board.focus();
+      // allow pause via Escape
+      if(e.key === 'Escape') { if(overlayPause.style.display==='flex') resumeGame(); else pauseGame(); }
+    });
+
+    // small accessibility: focus first card on load
+    setTimeout(()=> focusCard(0), 300);
+  }
+
+  // start
+  init();
+
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">

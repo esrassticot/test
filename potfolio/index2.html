@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio — Isra Benkaci </title>
+  <meta name="description" content="Portfolio de Isra Benkaci — web, design, projets et contact." />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0f1724; /* sombre */
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#06b6d4; /* turquoise */
+      --glass: rgba(255,255,255,0.04);
+      --radius:14px;
+      color-scheme: dark;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;color:#f8fafc;background:linear-gradient(180deg,var(--bg),#071023);}
+    a{color:var(--accent);text-decoration:none}
+
+    /* Layout */
+    .container{max-width:1100px;margin:28px auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:700;color:#021124}
+    nav{display:flex;gap:18px;align-items:center}
+    .btn{background:var(--accent);color:#021124;padding:10px 14px;border-radius:10px;font-weight:600}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:center;margin-top:28px}
+    .card{background:linear-gradient(180deg,var(--card),rgba(255,255,255,0.02));padding:22px;border-radius:var(--radius);box-shadow:0 6px 20px rgba(2,6,23,0.6);}
+    h1{margin:0;font-size:32px;line-height:1.05}
+    p.lead{color:var(--muted);margin-top:10px}
+
+    /* Projects */
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+    .project{padding:14px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,0.03)}
+    .project h3{margin:0 0 8px 0}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{font-size:12px;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);color:var(--muted)}
+
+    /* Skills & contact */
+    .stack{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .skill{padding:8px 10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.03)}
+
+    /* Footer */
+    footer{margin-top:28px;text-align:center;color:var(--muted);font-size:14px;padding:18px}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:1fr}
+      nav{display:none}
+      .mobile-nav{display:flex}
+    }
+
+    /* Mobile nav button */
+    .mobile-nav{display:none}
+    .hamburger{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--glass);border:1px solid rgba(255,255,255,0.03)}
+
+    /* Simple form */
+    form{display:grid;gap:8px}
+    input,textarea{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px;border-radius:10px;color:#e6eef8}
+    textarea{min-height:110px}
+
+    /* small utilities */
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">IB</div>
+        <div>
+          <div style="font-weight:700">Isra Benkaci</div>
+          <div class="muted" style="font-size:13px">Designer & Développeur — Portfolio</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#projets">Projets</a>
+        <a href="#competences">Compétences</a>
+        <a href="#a-propos">À propos</a>
+        <a class="btn" href="#contact">Contact</a>
+      </nav>
+
+      <div class="mobile-nav">
+        <button class="hamburger" aria-label="menu" onclick="toggleMenu()">
+          ☰
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="card">
+        <h1>Bonjour — je suis <span style="color:var(--accent)">Isra</span>,
+          designer & développeur orienté produit.</h1>
+        <p class="lead">Je conçois des expériences claires et performantes : interfaces web, identité visuelle, et petits outils front-end. Je privilégie le pragmatisme, la rapidité et l'impact.</p>
+
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <a class="btn" href="#projets">Voir mes projets</a>
+          <a href="#contact" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)">Télécharger CV</a>
+        </div>
+
+        <div style="margin-top:20px">
+          <div class="muted">Contact rapide</div>
+          <div style="margin-top:8px;display:flex;gap:12px;align-items:center">
+            <div class="tag">Email: israbenkaci07@gmail.com</div>
+            <div class="tag">Github: @esrassticot</div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3 class="muted">Projet en focus</h3>
+          <h2 style="margin-top:6px">Nom du projet important</h2>
+          <p class="muted">Brève description du projet, quel problème il résout et technologies utilisées.</p>
+          <div class="tags" style="margin-top:12px">
+            <div class="tag">UI</div>
+            <div class="tag">Figma</div>
+            <div class="tag">HTML / CSS</div>
+            <div class="tag">React</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PROJETS -->
+    <section id="projets" style="margin-top:24px">
+      <div style="display:flex;justify-content:space-between;align-items:end">
+        <h2>Projets récents</h2>
+        <div class="muted">3 projets sélectionnés — plus sur GitHub</div>
+      </div>
+
+      <div class="grid">
+        <article class="project">
+          <h3>Projet A — Boutique en ligne</h3>
+          <p class="muted">Site e‑commerce simple, checkout, UI responsive et optimisation performance.</p>
+          <div style="margin-top:10px" class="tags">
+            <span class="tag">E‑commerce</span>
+            <span class="tag">Stripe</span>
+            <span class="tag">React</span>
+          </div>
+        </article>
+
+        <article class="project">
+          <h3>Projet B — Identité visuelle</h3>
+          <p class="muted">Refonte d'identité (logo, palette, guidelines) pour une PME locale.</p>
+          <div style="margin-top:10px" class="tags">
+            <span class="tag">Branding</span>
+            <span class="tag">Figma</span>
+            <span class="tag">Print</span>
+          </div>
+        </article>
+
+        <article class="project">
+          <h3>Projet C — Mini‑outil d'automatisation</h3>
+          <p class="muted">Outil pour automatiser la génération de rapports au format PDF.</p>
+          <div style="margin-top:10px" class="tags">
+            <span class="tag">Python</span>
+            <span class="tag">PDF</span>
+            <span class="tag">API</span>
+          </div>
+        </article>
+
+        <article class="project">
+          <h3>Projet D — Prototype mobile</h3>
+          <p class="muted">Prototype testable, cycles rapides d'itération avec utilisateurs.</p>
+          <div style="margin-top:10px" class="tags">
+            <span class="tag">UX</span>
+            <span class="tag">Prototype</span>
+            <span class="tag">Tests</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMPETENCES -->
+    <section id="competences" style="margin-top:24px">
+      <h2>Compétences</h2>
+      <div class="stack">
+        <div class="skill">HTML & CSS</div>
+        <div class="skill">JavaScript & React</div>
+        <div class="skill">Figma / UI</div>
+        <div class="skill">Branding</div>
+        <div class="skill">SEO basique</div>
+        <div class="skill">Automatisation / Scripts</div>
+      </div>
+    </section>
+
+    <!-- A PROPOS -->
+    <section id="a-propos" style="margin-top:24px">
+      <div class="card">
+        <h2>À propos</h2>
+        <p class="muted">Je suis étudiante / freelanceuse passionnée par la création d'interfaces claires et performantes. J'aime combiner design réfléchi et code propre pour livrer des produits utiles. Mon objectif : construire des expériences qui aident les gens et qui sont faciles à maintenir.</p>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" style="margin-top:24px">
+      <div class="card">
+        <h2>Contact</h2>
+        <p class="muted">Intéressé(e) par une collaboration ? Laisse un message.</p>
+
+        <form action="/send" method="post" onsubmit="alert('Formulaire simulé — configure un backend pour envoyer réellement.'); return false;">
+          <input type="text" name="name" placeholder="Ton nom" required />
+          <input type="email" name="email" placeholder="Ton email" required />
+          <textarea name="message" placeholder="Ton message"></textarea>
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button class="btn" type="submit">Envoyer</button>
+            <a href="mailto:toi@example.com" style="align-self:center">OU : mail direct</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Isra Benkaci — Disponible pour projets.
+      tel: +213 555 48 27 90
+    </footer>
+  </div>
+
+  <script>
+    // année automatique
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // mobile menu simplifié (progressif)
+    function toggleMenu(){
+      const nav = document.querySelector('nav');
+      if(!nav) return;
+      nav.style.display = (nav.style.display === 'flex') ? 'none' : 'flex';
+    }
+  </script>
+</body>
+</html>
